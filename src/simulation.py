@@ -6,6 +6,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from src.risk_metrics import calculate_risk_metrics
+from src.visualization import create_all_visualizations
 
 
 @dataclass(frozen=True)
@@ -129,3 +130,13 @@ if __name__ == "__main__":
     print(f"5th percentile: ${metrics.percentile_5:,.2f}")
     print(f"50th percentile: ${metrics.percentile_50:,.2f}")
     print(f"95th percentile: ${metrics.percentile_95:,.2f}")
+
+    generated_figures = create_all_visualizations(
+        time_grid=time,
+        paths=simulated_paths,
+        initial_value=configuration.initial_value,
+    )
+
+    print("\nGenerated figures")
+    for figure_path in generated_figures:
+        print(f"- {figure_path}")
