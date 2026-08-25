@@ -5,6 +5,8 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 
+from src.risk_metrics import calculate_risk_metrics
+
 
 @dataclass(frozen=True)
 class SimulationConfig:
@@ -101,12 +103,29 @@ if __name__ == "__main__":
     configuration = SimulationConfig()
 
     time, simulated_paths = simulate_gbm(configuration)
-
     terminal_values = simulated_paths[-1]
 
+    metrics = calculate_risk_metrics(
+        terminal_values=terminal_values,
+        initial_value=configuration.initial_value,
+    )
+
+    print("\nMonte Carlo simulation")
     print(f"Number of simulations: {configuration.simulations:,}")
     print(f"Initial investment: ${configuration.initial_value:,.2f}")
-    print(f"Average final value: ${terminal_values.mean():,.2f}")
-    print(f"Median final value: ${np.median(terminal_values):,.2f}")
+    print(f"Average final value: ${metrics.expected_final_value:,.2f}")
+    print(f"Median final value: ${metrics.percentile_50:,.2f}")
     print(f"Minimum final value: ${terminal_values.min():,.2f}")
     print(f"Maximum final value: ${terminal_values.max():,.2f}")
+
+    print("\nRisk analysis")
+    print(f"Expected profit: ${metrics.expected_profit:,.2f}")
+    print(f"Probability of loss: {metrics.probability_of_loss:.2%}")
+    print(f"Value at Risk (95%): ${metrics.value_at_risk:,.2f}")
+    print(
+        f"Conditional Value at Risk (95%): "
+        f"${metrics.conditional_value_at_risk:,.2f}"
+    )
+    print(f"5th percentile: ${metrics.percentile_5:,.2f}")
+    print(f"50th percentile: ${metrics.percentile_50:,.2f}")
+    print(f"95th percentile: ${metrics.percentile_95:,.2f}")
