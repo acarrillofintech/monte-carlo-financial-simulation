@@ -6,7 +6,6 @@ import numpy as np
 from numpy.typing import NDArray
 
 from src.risk_metrics import calculate_risk_metrics
-from src.visualization import create_all_visualizations
 
 
 @dataclass(frozen=True)
@@ -101,6 +100,10 @@ def simulate_gbm(
 
 
 if __name__ == "__main__":
+    # Imported only when running this module directly. This keeps the
+    # mathematical model independent from visualization dependencies.
+    from src.visualization import create_all_visualizations
+
     configuration = SimulationConfig()
 
     time, simulated_paths = simulate_gbm(configuration)
